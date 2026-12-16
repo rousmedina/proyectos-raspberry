@@ -1,8 +1,27 @@
-# Proyectos Raspberry Pi y ESP32
+# Constrúyelo tú
 
-Guía en español con 12 proyectos explicados paso a paso: materiales, precio, qué hacer, qué no hacer y qué mirar si algo falla.
+[![Portada de la web](img/portada.jpg)](https://rousmedina.github.io/proyectos-raspberry/)
 
-Es una página web estática: abre `index.html` o publícala con GitHub Pages.
+**[Ver la web](https://rousmedina.github.io/proyectos-raspberry/)**
+
+Guía en español con 12 proyectos de Raspberry Pi y ESP32 explicados paso a paso: materiales, precio, qué hacer, qué no hacer y qué mirar si algo falla.
+
+## Qué tiene
+
+- Una placa en 3D que se desmonta al bajar y explica sus partes.
+- Filtros por precio y dificultad, y un interruptor para quien ya tiene una Raspberry Pi.
+- Modo taller: un paso en pantalla cada vez.
+- El avance se guarda en tu navegador.
+
+## Cómo está hecha
+
+React, Motion para las animaciones y Three.js para la placa, con ayuda de IA. El código está en `fuente/`. Para cambiarla:
+
+```
+cd fuente
+npm install
+npm run build
+```
 
 ## Avisos
 
@@ -12,3 +31,7 @@ Es una página web estática: abre `index.html` o publícala con GitHub Pages.
 ## Fotos
 
 Las fotos son de la Raspberry Pi Foundation y de autores de Wikimedia Commons, con licencias Creative Commons. El autor, la licencia y el enlace están debajo de cada una, dentro de su proyecto. Algunas están recortadas.
+
+## Letras
+
+Anybody y Figtree, con licencia SIL Open Font License.
