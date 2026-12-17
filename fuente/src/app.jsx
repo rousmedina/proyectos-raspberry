@@ -3,6 +3,7 @@ import {createRoot} from 'react-dom/client'
 import {flushSync} from 'react-dom'
 import {motion,AnimatePresence,LayoutGroup,MotionConfig,animate,useScroll,useTransform,useSpring} from 'motion/react'
 import P from './data.json'
+import {Comentarios,Compra as Lista,Comparte,Ayuda,HAY} from './extras.jsx'
 
 const FONDO=['#c9b8ff','#d8ff4f','#c9b8ff','#d8ff4f'] // los dos colores de la web: lila y lima
 const lee=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}
@@ -79,6 +80,7 @@ function Elige({st,abrir}){
   const val=p=>tengo?p.tiene:p.tot
   const L=useMemo(()=>[...P].sort((a,b)=>val(a)-val(b)).filter(p=>f==='todo'||(f==='barato'?val(p)<50:p.niv===+f)),[f,tengo])
   return <section className="band elige" id="elige"><div className="cab"><h2>¿Qué montamos?</h2><label className="sw"><input type="checkbox" checked={tengo} onChange={e=>{setT(e.target.checked);guarda('guia-pi-tengo',e.target.checked?1:0)}}/><i><motion.b layout transition={{type:'spring',stiffness:600,damping:32}} style={{marginLeft:tengo?'auto':0}}/></i>Ya tengo una Raspberry Pi</label></div>
+    <Ayuda P={P} tengo={tengo} abrir={abrir} foto={foto} POS={POS}/>
     <div className="fil" role="group" aria-label="Filtrar proyectos">{FIL.map(([k,t])=><button key={k} aria-pressed={f===k} onClick={()=>setF(k)}>{f===k&&<motion.span layoutId="pil" className="pil" transition={{type:'spring',stiffness:420,damping:34}}/>}<span>{t}</span></button>)}</div>
     <div className="mosaico"><AnimatePresence mode="popLayout" initial={false}>{L.map(p=><Ficha key={p.id} p={p} tengo={tengo} abrir={abrir} hechos={cuenta(p,st)}/>)}</AnimatePresence></div>
     <p className="sm">Precios aproximados, sin envío, consultados el 16 de diciembre de 2026. «La Pi» incluye la placa, su fuente y la tarjeta: unos 100 € que sirven para varios proyectos. Tiempos y dificultad son estimaciones. El autor y la licencia de cada foto están dentro de su proyecto; algunas están recortadas.</p></section>
@@ -113,21 +115,19 @@ function Taller({p,st,marca,cerrar}){
 function Proyecto({p,st,marca,abrir}){
   const [taller,setTaller]=useState(false),hechos=cuenta(p,st),n=p.pasos.length,k=P.indexOf(p),ant=P[k-1],sig=P[k+1],[fiesta,setFiesta]=useState(0)
   const ya=useRef(hechos);useEffect(()=>{if(hechos===n&&ya.current<n)setFiesta(x=>x+1);ya.current=hechos},[hechos])
-  const suma=p.coste.filter(c=>c[3]!==2).reduce((a,c)=>a+c[1],0)
   return <article className={'proy'}><header className="ph"><div className="band"><div className="txt"><a className="vol" href="#elige" onClick={e=>abrir(e,'elige')}>← Todos los proyectos</a><h1>{p.nom}</h1><p>{p.sub}</p>
-      <dl><div><dt>Cuesta</dt><dd>{p.tot} €</dd></div>{p.base&&<div><dt>Si ya tienes la Pi</dt><dd>{p.tiene} €</dd></div>}<div><dt>Tiempo</dt><dd>{p.ti}</dd></div><div><dt>Dificultad</dt><dd>{p.dif}</dd></div></dl></div>
+      <dl><div><dt>Cuesta</dt><dd>{p.tot} €</dd></div>{p.base&&<div><dt>Si ya tienes la Pi</dt><dd>{p.tiene} €</dd></div>}<div><dt>Tiempo</dt><dd>{p.ti}</dd></div><div><dt>Dificultad</dt><dd>{p.dif}</dd></div></dl><div className="bot"><Comparte p={p}/></div></div>
       <img className="pf" src={foto(p)} alt={p.fotos[0][1]} style={{objectPosition:POS[p.id],viewTransitionName:'foto'}}/></div></header>
     <div className="avz"><div className="band"><div className="barra"><motion.i initial={false} animate={{width:hechos/n*100+'%'}} transition={{type:'spring',stiffness:120,damping:20}}/></div><b>{hechos} de {n} pasos</b><button type="button" className="btn" onClick={()=>setTaller(true)}>{hechos&&hechos<n?'Seguir':'Modo taller'}</button></div></div>
     <div className="band cols"><aside><h3>Necesitas</h3><ul>{p.mat.map((x,i)=><H as="li" key={i} t={x}/>)}</ul><h3>Placa</h3><p>{p.placa}</p>{p.con.length>0&&<><h3>Conexiones</h3><div className="con">{p.con.map((c,i)=><div key={i}><b>{c[0]}</b><span>{c[1]}</span></div>)}</div></>}<h3>Sobre el enlace</h3><H as="p" t={p.nota}/></aside>
      <div className="cen"><div className="fts">{p.fotos.map((f,i)=><div key={i}>{i>0&&<img src={`img/${f[0]}.jpg`} alt={f[1]} loading="lazy"/>}<p className="sm">{f[1]} <a href={f[4]}>Foto: {f[2]}, {f[3]}</a></p></div>)}</div>
       {p.x&&<H as="div" className="extra" t={p.x}/>}
-      <h2>En qué se va el dinero</h2><div className="apila" aria-hidden="true">{p.coste.filter(c=>c[3]!==2).map((c,i)=><motion.i key={i} className={c[3]===1?'bs':'ot'} initial={false} style={{flexGrow:c[1]}} title={c[0]}/>)}</div>{p.base&&<p className="ley"><i className="bs"/>La Pi, su fuente y la tarjeta: sirven para otros proyectos<br/><i className="ot"/>Lo propio de este proyecto</p>}
-      <div className="pre">{p.coste.map((c,i)=><div key={i}><span>{c[0]}{c[3]===2?' (opcional, no sumado)':''}<small>{c[2]}</small></span><b>{eur(c[1])}</b></div>)}<div className="tt"><span>Total</span><b>{eur(suma)}</b></div></div><p className="sm">Precios con IVA consultados el 16 de diciembre de 2026, sin envío. Los «aprox.» son estimaciones mías. Confírmalos antes de comprar: cambian y alguna pieza puede estar agotada.</p>
+      <h2>Lista de la compra</h2><Lista p={p} Num={Num} eur={eur}/><p className="sm">Precios con IVA consultados el 16 de diciembre de 2026, sin envío. Los «aprox.» son estimaciones mías. Confírmalos antes de comprar: cambian y alguna pieza puede estar agotada.</p>
       <h2>Antes de empezar</h2><div className="sn"><div className="ok"><h3>Qué hacer</h3><ul>{p.si.map((x,i)=><H as="li" key={i} t={x}/>)}</ul></div><div className="ko"><h3>Qué no hacer</h3><ul>{p.no.map((x,i)=><H as="li" key={i} t={x}/>)}</ul></div></div>
       <h2>Paso a paso</h2><ol className="pasos">{p.pasos.map((s,i)=>{const id=`${p.id}-${i+1}`,on=!!st[id];return <React.Fragment key={i}>{s.g&&<li className="g"><h3>{s.g}</h3></li>}<li className={on?'he':''}><label><input type="checkbox" id={id} checked={on} onChange={e=>marca(id,e.target.checked)}/><span className="cj"><Tic on={on}/></span><span className="ti">{s.t}</span></label><div className="cu"><Cuerpo s={s}/></div></li></React.Fragment>})}</ol>
       <div className="ojo"><h2>Ten cuidado con esto</h2><ul>{p.ojo.map((x,i)=><H as="li" key={i} t={x}/>)}</ul></div>
       {p.mas.length>0&&<><h2>Más ideas</h2><ul>{p.mas.map((x,i)=><H as="li" key={i} t={x}/>)}</ul></>}
-      <h2>Fuentes</h2><ul>{p.src.map(([t,u],i)=><li key={i}><a href={u}>{t}</a></li>)}</ul></div></div>
+      <h2>Fuentes</h2><ul>{p.src.map(([t,u],i)=><li key={i}><a href={u}>{t}</a></li>)}</ul>{HAY&&<Comentarios p={p}/>}</div></div>
     <nav className="otros">{[ant,sig].filter(Boolean).map(o=><a key={o.id} href={'#'+o.id} onClick={e=>abrir(e,o.id,e.currentTarget.querySelector('img'))}><img src={foto(o)} alt="" loading="lazy" style={{objectPosition:POS[o.id]}}/><span><small>{o===ant?'Anterior':'Siguiente'}</small>{o.nom}</span></a>)}</nav>
     {taller&&<Taller p={p} st={st} marca={marca} cerrar={()=>setTaller(false)}/>}{fiesta>0&&!taller&&<Confeti key={fiesta}/>}</article>
 }

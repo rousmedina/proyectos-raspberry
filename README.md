@@ -11,6 +11,8 @@ Guía en español con 12 proyectos de Raspberry Pi y ESP32 explicados paso a pas
 - Una placa en 3D que se desmonta al bajar y explica sus partes.
 - Filtros por precio y dificultad, y un interruptor para quien ya tiene una Raspberry Pi.
 - Modo taller: un paso en pantalla cada vez.
+- Lista de la compra: marcas lo que ya tienes y ves cuánto te falta.
+- Ayuda para elegir proyecto según presupuesto, tiempo y nivel.
 - El avance se guarda en tu navegador.
 
 ## Cómo está hecha
