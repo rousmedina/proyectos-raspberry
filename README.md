@@ -13,6 +13,7 @@ Guía en español con 12 proyectos de Raspberry Pi y ESP32 explicados paso a pas
 - Modo taller: un paso en pantalla cada vez.
 - Lista de la compra: marcas lo que ya tienes y ves cuánto te falta.
 - Ayuda para elegir proyecto según presupuesto, tiempo y nivel.
+- Comentarios revisados antes de publicarse (Supabase).
 - El avance se guarda en tu navegador.
 
 ## Cómo está hecha
